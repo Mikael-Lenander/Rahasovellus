@@ -22,13 +22,11 @@
 		"express-session": "^1.17.1",
 		"jsonwebtoken": "^9.0.3",
 		"mathjs": "^9.3.2",
-		"mongoose": "^5.12.7",
-		"nodemon": "^2.0.7",
-		"passport": "^0.4.1",
-		"passport-local": "^1.0.0"
+		"mongoose": "^5.12.7"
 	},
 	"devDependencies": {
 		"dotenv": "^10.0.0",
+		"nodemon": "^2.0.7",
 		"prettier": "3.0.0"
 	}
 }
