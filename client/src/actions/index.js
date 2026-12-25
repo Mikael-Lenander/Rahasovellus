@@ -1,6 +1,6 @@
 import axios from 'axios'
 import { jwtDecode } from 'jwt-decode'
-import { BASE_URL } from '../constants/url'
+import { BASE_URL, AUTH_HEADER } from '../constants/http'
 import { REFRESH_TOKENS, LOGGED_OUT, FETCH_LOGIN_MESSAGE } from '../constants/actionTypes'
 
 export const axiosPublic = axios.create({
@@ -37,7 +37,7 @@ export const refresh = async config => {
 			// After refresh completes, use the new token from state
 			const updatedUser = store.getState().user.data
 			if (updatedUser?.accessToken) {
-				config.headers['Authorization'] = `Bearer ${updatedUser.accessToken}`
+				config.headers[AUTH_HEADER] = `Bearer ${updatedUser.accessToken}`
 			}
 			return
 		}
@@ -46,7 +46,7 @@ export const refresh = async config => {
 		refreshPromise = (async () => {
 			try {
 				const { data } = await axiosPublic.post(`/refresh`, { refreshToken: user.refreshToken })
-				config.headers['Authorization'] = `Bearer ${data.accessToken}`
+				config.headers[AUTH_HEADER] = `Bearer ${data.accessToken}`
 				store.dispatch({ type: REFRESH_TOKENS, data: { accessToken: data.accessToken, refreshToken: data.refreshToken } })
 			} catch {
 				store.dispatch({ type: LOGGED_OUT })
@@ -58,6 +58,6 @@ export const refresh = async config => {
 
 		await refreshPromise
 	} else {
-		config.headers['Authorization'] = `Bearer ${user.accessToken}`
+		config.headers[AUTH_HEADER] = `Bearer ${user.accessToken}`
 	}
 }
