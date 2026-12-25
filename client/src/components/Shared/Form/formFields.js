@@ -33,13 +33,14 @@ export function DateField({ id, value, onChange, mode = 'day', ...props }) {
 }
 
 export function RadioGroup({ id, value, onChange, values, ...props }) {
+	const groupId = React.useId()
 	return (
 		<div className='flex-center'>
 			{values.map(item => (
-				<label htmlFor={item} className='radio-button' key={item}>
+				<label htmlFor={`${groupId}-${item}`} className='radio-button' key={item}>
 					<input
 						type='radio'
-						id={item}
+						id={`${groupId}-${item}`}
 						name={id}
 						className='input'
 						value={item}

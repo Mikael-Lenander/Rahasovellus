@@ -21,6 +21,10 @@
 	margin-top: 15px;
 }
 
+.transaction-type-selector {
+	padding-top: 15px;
+}
+
 .radio-button {
 	padding: 0px 4px 0px 4px;
 	border-radius: 50px;

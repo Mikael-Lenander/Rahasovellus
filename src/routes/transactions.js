@@ -26,7 +26,7 @@ router.post('/new', async (req, res) => {
 
 router.put('/update/:id', async (req, res) => {
 	const id = req.params.id
-	const { category, amount, date, comment } = req.body
+	const { type, category, amount, date, comment } = req.body
 	const user = await User.findById(req.user._id)
 	if (!user) return res.status(404).json({ error: 'User not found' })
 	try {
@@ -34,6 +34,7 @@ router.put('/update/:id', async (req, res) => {
 			id,
 			{
 				$set: {
+					type: type,
 					category: category,
 					amount: Number(amount),
 					date: new Date(date),

@@ -4,10 +4,12 @@ import { useTransactionForm } from '../../../../hooks/useForm'
 import { TransactionFromFields } from '../../../Dashboard/TransactionForm/TransactionForm'
 import { dateWithTime } from '../../../../utils'
 import updateTransaction from '../../../../actions/updateTransaction'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { RadioGroup } from '../../Form/formFields'
 
 function TransactionModal({ show, handleClose, transaction }) {
 	const dispatch = useDispatch()
+	const userCategories = useSelector(state => state.user.data.categories)
 	const { state, setInput } = useTransactionForm(
 		{
 			categoryType: transaction.type,
@@ -21,12 +23,20 @@ function TransactionModal({ show, handleClose, transaction }) {
 		}
 	)
 
+	function onCategoryTypeChange(id, value) {
+		setInput(id, value)
+		if (!userCategories[value].includes(state.category)) {
+			setInput('category', userCategories[value][0])
+		}
+	}
+
 	function onSubmit(event) {
 		event.preventDefault()
-		const { category, amount, comment, date } = state
+		const { categoryType, category, amount, comment, date } = state
 		dispatch(
 			updateTransaction({
 				_id: transaction._id,
+				type: categoryType,
 				category,
 				amount,
 				comment,
@@ -42,6 +52,9 @@ function TransactionModal({ show, handleClose, transaction }) {
 				<Modal.Title>Edit transaction</Modal.Title>
 			</Modal.Header>
 			<form id='modal-transaction-form' onSubmit={onSubmit}>
+				<div className='transaction-type-selector'>
+					<RadioGroup id='categoryType' value={state.categoryType} values={['income', 'expense']} onChange={onCategoryTypeChange} />
+				</div>
 				<TransactionFromFields state={state} setInput={setInput} />
 				<Modal.Body></Modal.Body>
 				<Modal.Footer>
