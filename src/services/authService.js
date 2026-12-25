@@ -19,7 +19,7 @@ const isValidToken = async token => {
 }
 
 const generateTokens = async user => {
-	const accessToken = jwt.sign(user, ACCESS_TOKEN_SECRET, { expiresIn: '10s' })
+	const accessToken = jwt.sign(user, ACCESS_TOKEN_SECRET, { expiresIn: '5m' })
 	const refreshToken = jwt.sign(user, REFRESH_TOKEN_SECRET, { expiresIn: `${REFRESH_TOKEN_EXPIRY_DAYS}d` })
 	await addToken(refreshToken, user._id)
 	return { accessToken, refreshToken }
