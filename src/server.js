@@ -3,6 +3,11 @@ const express = require('express')
 const cors = require('cors')
 const mongoose = require('mongoose')
 const path = require('path')
+const auditPlugin = require('./services/auditPlugin')
+const auditContext = require('./services/auditContext')
+
+mongoose.plugin(auditPlugin)
+
 const authRouters = require('./routes/auth')
 const transactionRouters = require('./routes/transactions')
 const userRouters = require('./routes/user')
@@ -24,6 +29,7 @@ db.once('open', function () {
 app.use(express.static('build'))
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
+app.use(auditContext.runForRequest)
 
 app.use(
 	cors({

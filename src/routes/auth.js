@@ -3,6 +3,7 @@ const authService = require('../services/authService')
 const User = require('../models/user')
 const { REFRESH_TOKEN_SECRET } = require('../config')
 const jwt = require('jsonwebtoken')
+const auditContext = require('../services/auditContext')
 
 const router = require('express').Router()
 
@@ -20,6 +21,7 @@ router.post('/refresh', async (req, res) => {
 		}
 		const user = jwt.verify(refreshToken, REFRESH_TOKEN_SECRET)
 		const userPayload = { username: user.username, _id: user._id }
+		auditContext.setActor(userPayload)
 		await authService.removeToken(refreshToken)
 		const newTokens = await authService.generateTokens(userPayload)
 		res.json({ ...newTokens, ...userPayload })
@@ -52,6 +54,7 @@ router.post('/register', async (req, res) => {
 			username,
 			password: hashedPassword
 		})
+		auditContext.setActor(newUser)
 		await newUser.save()
 		res.json({ messages: ['Registration successful'], success: true })
 		console.log('Registration successful')
@@ -71,6 +74,7 @@ router.post('/login', async (req, res) => {
 			return res.status(401).json({ error: 'Invalid username or password' })
 		}
 		const userPayload = { username: user.username, _id: user._id }
+		auditContext.setActor(userPayload)
 		const { accessToken, refreshToken } = await authService.generateTokens(userPayload)
 		const { _id: id, joinedAt, username, initCapital, categories, oldestTransactionDate } = user
 		res.json({
@@ -97,6 +101,7 @@ router.post('/logout', async (req, res) => {
 		const refreshToken = req.body?.refreshToken
 		if (!refreshToken) return res.status(401).json({ error: 'Refresh token required' })
 		const user = jwt.verify(refreshToken, REFRESH_TOKEN_SECRET)
+		auditContext.setActor(user)
 		await authService.removeUserTokens(user._id)
 		res.json({ message: 'Logout successful', success: true })
 	} catch (error) {

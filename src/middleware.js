@@ -1,11 +1,13 @@
 const jwt = require('jsonwebtoken')
 const { ACCESS_TOKEN_SECRET } = require('./config')
+const auditContext = require('./services/auditContext')
 
 const authenticateToken = (req, res, next) => {
 	try {
 		const token = req.headers['authorization']?.substring(7)
 		const user = verifyToken(token)
 		req.user = user
+		auditContext.setActor(user)
 		next()
 	} catch (error) {
 		return res.status(401).send({ error: 'Unauthorized' })
