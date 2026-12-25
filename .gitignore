@@ -4,3 +4,4 @@ requests.rest
 .env
 data.json
 build
+.vscode
