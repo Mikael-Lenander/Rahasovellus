@@ -17,6 +17,7 @@ export default function ProfileTransactions() {
 		maxAmount: '',
 		minDate: '',
 		maxDate: new Date(),
+		comment: '',
 		transactions: transactions
 	})
 	const categories = useMemo(() => {
@@ -35,7 +36,8 @@ export default function ProfileTransactions() {
 			minDate: new Date(0),
 			maxDate: new Date(8640000000000000),
 			categoryType: 'any',
-			category: 'any'
+			category: 'any',
+			comment: ''
 		}
 		const values = { ...state, [id]: value }
 		for (const key in values) {
@@ -46,7 +48,7 @@ export default function ProfileTransactions() {
 				values.category = categories[0]
 			}
 		}
-		const { minAmount, maxAmount, minDate, maxDate, categoryType, category } = values
+		const { minAmount, maxAmount, minDate, maxDate, categoryType, category, comment } = values
 		const filteredTransactions = transactions.filter(transaction => {
 			if (dayjs(transaction.date).isBefore(minDate, 'day') || dayjs(transaction.date).isAfter(maxDate, 'day')) {
 				return false
@@ -55,6 +57,8 @@ export default function ProfileTransactions() {
 			} else if (categoryType !== 'any' && transaction.type !== categoryType) {
 				return false
 			} else if (category !== 'any' && transaction.category !== category) {
+				return false
+			} else if (comment !== '' && !transaction.comment?.toLowerCase().includes(comment.toLowerCase())) {
 				return false
 			}
 			return true
@@ -120,6 +124,12 @@ export default function ProfileTransactions() {
 								Category
 							</label>
 							<SelectField id='category' value={state.category} onChange={onChange} values={categories} />
+						</div>
+						<div className='search-form-item'>
+							<label htmlFor='comment' className='form-label'>
+								Comment
+							</label>
+							<Field id='comment' type='text' placeholder='Enter comment' value={state.comment} onChange={onChange} />
 						</div>
 					</div>
 				</form>
