@@ -85,18 +85,36 @@ router.post('/category', (req, res) => {
 
 router.delete('/category', async (req, res) => {
 	const { category, type } = req.query
-	const { _id: userId, categories } = req.user
-	categories[type] = categories[type].filter(item => item !== category)
+	const { _id: userId } = req.user
+	if (!['income', 'expense'].includes(type) || typeof category !== 'string' || category.length === 0) {
+		return res.status(400).json({ error: 'Invalid category or type' })
+	}
+	if (category === 'Other') return res.status(400).json({ error: 'The Other category cannot be deleted' })
+
 	try {
-		await User.findByIdAndUpdate(userId, { $set: { categories: categories } }, { useFindAndModify: false })
-		const updatedTransactions = await Transaction.find({ category: category })
-		await Transaction.updateMany({ category: category }, { $set: { category: 'Other' } })
+		const user = await User.findById(userId)
+		if (!user) return res.status(404).json({ error: 'User not found' })
+
+		const categories = user.categories?.[type]
+		if (!Array.isArray(categories)) {
+			console.error(`User ${userId} has no ${type} categories`)
+			return res.status(500).json({ error: 'User categories are unavailable' })
+		}
+		if (!categories.includes(category)) return res.status(404).json({ error: 'Category not found' })
+
+		user.categories[type] = categories.filter(item => item !== category)
+		await user.save()
+
+		const transactionFilter = { userId: String(userId), type, category }
+		const updatedTransactions = await Transaction.find(transactionFilter).select('_id')
+		await Transaction.updateMany(transactionFilter, { $set: { category: 'Other' } })
 		res.json({
-			categories: categories,
+			categories: user.categories,
 			transactionIds: updatedTransactions.map(transaction => transaction._id)
 		})
 	} catch (error) {
-		console.log(error)
+		console.error('Deleting category failed:', error)
+		res.status(500).json({ error: 'Deleting category failed' })
 	}
 })
 
